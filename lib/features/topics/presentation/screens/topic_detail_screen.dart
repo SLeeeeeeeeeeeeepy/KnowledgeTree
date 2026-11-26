@@ -5,7 +5,9 @@ import 'package:go_router/go_router.dart';
 import '../../../../shared/widgets/confirm_dialog.dart';
 import '../../../../shared/widgets/error_message.dart';
 import '../../../practice/domain/practice_result.dart';
+import '../../../practice/domain/practice_session.dart';
 import '../../../practice/presentation/providers/practice_providers.dart';
+import '../../../practice/presentation/providers/practice_settings_provider.dart';
 import '../../../questions/domain/question.dart';
 import '../../../questions/presentation/providers/question_providers.dart';
 import '../../domain/topic.dart';
@@ -221,35 +223,237 @@ enum _TopicAction { edit, move, delete }
 // Practice buttons
 // ---------------------------------------------------------------------------
 
-class _PracticeButtons extends ConsumerWidget {
+class _PracticeButtons extends ConsumerStatefulWidget {
   const _PracticeButtons({required this.topicId});
   final String topicId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_PracticeButtons> createState() => _PracticeButtonsState();
+}
+
+class _PracticeButtonsState extends ConsumerState<_PracticeButtons> {
+  bool _loading = false;
+
+  Future<void> _startPractice() async {
+    final settings = ref.read(practiceSettingsProvider);
+    setState(() => _loading = true);
+    try {
+      await ref.read(practiceSessionProvider.notifier).startSession(
+            topicId: widget.topicId,
+            scope: settings.scope,
+            direction: settings.direction,
+          );
+      final session = ref.read(practiceSessionProvider);
+      if (!mounted) return;
+      if (session == null || session.queue.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content:
+                Text('No questions found for this scope. Add some questions first.'),
+          ),
+        );
+        return;
+      }
+      context.pushNamed('practice');
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('Error: $e')));
+      }
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  void _openSettings() {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      builder: (_) => const _PracticeSettingsSheet(),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Row(
       children: [
-        Expanded(
-          child: OutlinedButton.icon(
-            icon: const Icon(Icons.play_arrow_outlined),
-            label: const Text('Practice Topic'),
-            onPressed: () =>
-                context.pushNamed('practiceConfig', pathParameters: {'id': topicId}),
-          ),
+        IconButton.outlined(
+          tooltip: 'Practice settings',
+          icon: const Icon(Icons.tune_outlined),
+          onPressed: _openSettings,
         ),
         const SizedBox(width: 8),
         Expanded(
-          child: FilledButton.icon(
-            icon: const Icon(Icons.account_tree_outlined),
-            label: const Text('Practice Tree'),
-            onPressed: () => context.pushNamed(
-              'practiceConfig',
-              pathParameters: {'id': topicId},
-              queryParameters: {'descendants': 'true'},
-            ),
-          ),
+          child: _loading
+              ? const Center(child: CircularProgressIndicator())
+              : FilledButton.icon(
+                  icon: const Icon(Icons.play_arrow_outlined),
+                  label: const Text('Practice'),
+                  onPressed: _startPractice,
+                ),
         ),
       ],
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Practice settings bottom sheet
+// ---------------------------------------------------------------------------
+
+class _PracticeSettingsSheet extends ConsumerWidget {
+  const _PracticeSettingsSheet();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final settings = ref.watch(practiceSettingsProvider);
+    final notifier = ref.read(practiceSettingsProvider.notifier);
+    final colors = Theme.of(context).colorScheme;
+
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+          16, 16, 16, MediaQuery.of(context).viewInsets.bottom + 24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Handle
+          Center(
+            child: Container(
+              width: 32,
+              height: 4,
+              margin: const EdgeInsets.only(bottom: 16),
+              decoration: BoxDecoration(
+                color: colors.onSurfaceVariant.withValues(alpha: 0.4),
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+          ),
+
+          Text('Practice Settings',
+              style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: 20),
+
+          // --- Scope ---
+          Text('Question Scope', style: Theme.of(context).textTheme.titleSmall),
+          const SizedBox(height: 8),
+          _SettingsRadioTile<PracticeScope>(
+            value: PracticeScope.topicAndDescendants,
+            groupValue: settings.scope,
+            onChanged: notifier.setScope,
+            title: 'This topic and all subtopics',
+            icon: Icons.account_tree_outlined,
+          ),
+          const SizedBox(height: 6),
+          _SettingsRadioTile<PracticeScope>(
+            value: PracticeScope.topicOnly,
+            groupValue: settings.scope,
+            onChanged: notifier.setScope,
+            title: 'This topic only',
+            icon: Icons.article_outlined,
+          ),
+          const SizedBox(height: 20),
+
+          // --- Direction ---
+          Text('Card Direction', style: Theme.of(context).textTheme.titleSmall),
+          Text(
+            'Applies to bidirectional cards only.',
+            style: Theme.of(context)
+                .textTheme
+                .bodySmall
+                ?.copyWith(color: colors.outline),
+          ),
+          const SizedBox(height: 8),
+          _SettingsRadioTile<PracticeDirection>(
+            value: PracticeDirection.random,
+            groupValue: settings.direction,
+            onChanged: notifier.setDirection,
+            title: 'Random',
+            icon: Icons.shuffle,
+          ),
+          const SizedBox(height: 6),
+          _SettingsRadioTile<PracticeDirection>(
+            value: PracticeDirection.forward,
+            groupValue: settings.direction,
+            onChanged: notifier.setDirection,
+            title: 'Prompt → Answer',
+            icon: Icons.arrow_forward,
+          ),
+          const SizedBox(height: 6),
+          _SettingsRadioTile<PracticeDirection>(
+            value: PracticeDirection.reverse,
+            groupValue: settings.direction,
+            onChanged: notifier.setDirection,
+            title: 'Answer → Prompt',
+            icon: Icons.arrow_back,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SettingsRadioTile<T> extends StatelessWidget {
+  const _SettingsRadioTile({
+    required this.value,
+    required this.groupValue,
+    required this.onChanged,
+    required this.title,
+    required this.icon,
+  });
+
+  final T value;
+  final T groupValue;
+  final ValueChanged<T> onChanged;
+  final String title;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final isSelected = value == groupValue;
+    final colors = Theme.of(context).colorScheme;
+
+    return InkWell(
+      onTap: () => onChanged(value),
+      borderRadius: BorderRadius.circular(10),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: isSelected ? colors.primary : colors.outlineVariant,
+            width: isSelected ? 2 : 1,
+          ),
+          color: isSelected
+              ? colors.primaryContainer.withValues(alpha: 0.4)
+              : colors.surface,
+        ),
+        child: Row(
+          children: [
+            Radio<T>(
+              value: value,
+              groupValue: groupValue,
+              onChanged: (v) => onChanged(v as T),
+              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            const SizedBox(width: 4),
+            Icon(icon,
+                color: isSelected ? colors.primary : colors.outline, size: 20),
+            const SizedBox(width: 12),
+            Text(
+              title,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    fontWeight:
+                        isSelected ? FontWeight.w600 : FontWeight.normal,
+                  ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

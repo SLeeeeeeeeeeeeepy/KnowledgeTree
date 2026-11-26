@@ -91,7 +91,7 @@ class HomeScreen extends ConsumerWidget {
                   ),
                 ),
               ),
-              SliverPadding(
+                SliverPadding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
                 sliver: SliverList(
                   delegate: SliverChildBuilderDelegate(
