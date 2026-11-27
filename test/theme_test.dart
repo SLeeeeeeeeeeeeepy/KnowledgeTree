@@ -90,7 +90,10 @@ void main() {
 
   group('Theme switching widget test', () {
     testWidgets('App updates themeMode when provider changes', (tester) async {
-      SharedPreferences.setMockInitialValues({'app_theme_mode': 'light'});
+      SharedPreferences.setMockInitialValues({
+        'app_theme_mode': 'light',
+        'has_completed_onboarding': true,
+      });
       final prefs = await SharedPreferences.getInstance();
 
       await tester.pumpWidget(

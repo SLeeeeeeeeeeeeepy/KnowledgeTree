@@ -27,7 +27,7 @@ class Topics extends Table {
 class Questions extends Table {
   TextColumn get id => text()();
   TextColumn get topicId => text().references(Topics, #id, onDelete: KeyAction.cascade)();
-  TextColumn get type => text()(); // BIDIRECTIONAL | OPEN_ENDED
+  TextColumn get type => text()(); // BIDIRECTIONAL
   TextColumn get prompt => text()();
   TextColumn get expectedAnswer => text()();
   DateTimeColumn get createdAt => dateTime()();
@@ -41,7 +41,7 @@ class Questions extends Table {
 class PracticeResults extends Table {
   TextColumn get id => text()();
   TextColumn get questionId => text().references(Questions, #id, onDelete: KeyAction.cascade)();
-  TextColumn get direction => text().nullable()(); // FORWARD | REVERSE | null for open-ended
+  TextColumn get direction => text().nullable()(); // FORWARD | REVERSE
   TextColumn get rating => text()(); // AGAIN | PARTIAL | KNOWN
   DateTimeColumn get answeredAt => dateTime()();
 

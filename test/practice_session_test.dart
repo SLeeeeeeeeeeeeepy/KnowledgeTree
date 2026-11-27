@@ -55,22 +55,13 @@ void main() {
       expect(session.queue.first.direction, 'REVERSE');
     });
 
-    test('open-ended questions have null direction regardless', () {
+    test('every card gets a direction', () {
       final session = PracticeSession.create(
-        questions: [_q('1', type: QuestionType.openEnded)],
+        questions: [_q('1'), _q('2')],
         direction: PracticeDirection.forward,
         shuffle: false,
       );
-      expect(session.queue.first.direction, isNull);
-    });
-
-    test('open-ended questions have null direction with reverse setting', () {
-      final session = PracticeSession.create(
-        questions: [_q('1', type: QuestionType.openEnded)],
-        direction: PracticeDirection.reverse,
-        shuffle: false,
-      );
-      expect(session.queue.first.direction, isNull);
+      expect(session.queue.every((item) => item.direction == 'FORWARD'), isTrue);
     });
   });
 

@@ -60,7 +60,7 @@ class _PracticeConfigScreenState extends ConsumerState<PracticeConfigScreen> {
           Text('Card Direction', style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 4),
           Text(
-            'Applies to bidirectional cards only. Open-ended questions always show prompt → answer.',
+            'Choose which side of the card is shown first.',
             style: Theme.of(context)
                 .textTheme
                 .bodySmall

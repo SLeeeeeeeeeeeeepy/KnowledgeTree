@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
 class AppTheme {
+  static const Color seed = Color(0xFF03275F);
+
   static ThemeData light() {
     final base = ColorScheme.fromSeed(
-      seedColor: const Color(0xFF2D6A4F),
+      seedColor: seed,
       brightness: Brightness.light,
     );
     return _buildTheme(base);
@@ -11,7 +13,7 @@ class AppTheme {
 
   static ThemeData dark() {
     final base = ColorScheme.fromSeed(
-      seedColor: const Color(0xFF2D6A4F),
+      seedColor: seed,
       brightness: Brightness.dark,
     );
     return _buildTheme(base);

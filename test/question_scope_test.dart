@@ -14,7 +14,7 @@ Topic _topic(String id, {String? parentId}) => Topic(
 Question _q(String id, String topicId) => Question(
       id: id,
       topicId: topicId,
-      type: QuestionType.openEnded,
+      type: QuestionType.bidirectional,
       prompt: 'Q $id',
       expectedAnswer: 'A $id',
       createdAt: DateTime(2024),

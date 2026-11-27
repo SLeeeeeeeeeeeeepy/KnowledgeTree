@@ -360,7 +360,7 @@ class _PracticeSettingsSheet extends ConsumerWidget {
           // --- Direction ---
           Text('Card Direction', style: Theme.of(context).textTheme.titleSmall),
           Text(
-            'Applies to bidirectional cards only.',
+            'Choose which side of the card is shown first.',
             style: Theme.of(context)
                 .textTheme
                 .bodySmall
@@ -561,9 +561,7 @@ class _QuestionTile extends ConsumerWidget {
 
   Widget _typeIcon(BuildContext context) {
     return Icon(
-      question.type == QuestionType.bidirectional
-          ? Icons.swap_horiz
-          : Icons.help_outline,
+      Icons.swap_horiz,
       color: Theme.of(context).colorScheme.primary,
     );
   }

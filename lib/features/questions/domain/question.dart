@@ -1,5 +1,5 @@
-/// The type of a practice question.
-enum QuestionType { bidirectional, openEnded }
+/// The type of a practice question. Cards are bidirectional only.
+enum QuestionType { bidirectional }
 
 /// The practice direction for bidirectional questions.
 enum PracticeDirection { forward, reverse, random }
@@ -7,17 +7,16 @@ enum PracticeDirection { forward, reverse, random }
 extension QuestionTypeExt on QuestionType {
   String get dbValue => switch (this) {
         QuestionType.bidirectional => 'BIDIRECTIONAL',
-        QuestionType.openEnded => 'OPEN_ENDED',
       };
 
   String get displayName => switch (this) {
         QuestionType.bidirectional => 'Bidirectional Card',
-        QuestionType.openEnded => 'Open-Ended Question',
       };
 
   static QuestionType fromDb(String value) => switch (value) {
         'BIDIRECTIONAL' => QuestionType.bidirectional,
-        'OPEN_ENDED' => QuestionType.openEnded,
+        // Older rows used this value. They are treated as cards.
+        'OPEN_ENDED' => QuestionType.bidirectional,
         _ => throw ArgumentError('Unknown question type: $value'),
       };
 }

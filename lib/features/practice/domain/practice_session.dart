@@ -9,7 +9,7 @@ enum PracticeScope { topicOnly, topicAndDescendants }
 /// A single item in the practice queue.
 class PracticeItem {
   final Question question;
-  /// null for open-ended, 'FORWARD' or 'REVERSE' for bidirectional
+  /// 'FORWARD' or 'REVERSE'.
   final String? direction;
 
   const PracticeItem({required this.question, this.direction});
@@ -84,10 +84,6 @@ class PracticeSession {
   ) {
     final rng = Random();
     return questions.map((q) {
-      if (q.type == QuestionType.openEnded) {
-        return PracticeItem(question: q, direction: null);
-      }
-      // Bidirectional
       final resolvedDir = switch (direction) {
         PracticeDirection.forward => 'FORWARD',
         PracticeDirection.reverse => 'REVERSE',

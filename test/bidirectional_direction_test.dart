@@ -35,6 +35,10 @@ void main() {
     test('throws ArgumentError for unknown DB value', () {
       expect(() => QuestionTypeExt.fromDb('UNKNOWN'), throwsArgumentError);
     });
+
+    test('legacy OPEN_ENDED rows are read as bidirectional cards', () {
+      expect(QuestionTypeExt.fromDb('OPEN_ENDED'), QuestionType.bidirectional);
+    });
   });
 
   group('PracticeResult', () {
@@ -62,7 +66,7 @@ void main() {
       expect(result.rating, PracticeRating.again);
     });
 
-    test('open-ended result has null direction', () {
+    test('direction may be null on a stored result', () {
       final result = PracticeResult(
         id: 'r3',
         questionId: 'q2',

@@ -37,7 +37,6 @@ class _QuestionFormScreenState extends ConsumerState<QuestionFormScreen> {
   final List<_QuestionDraft> _drafts = [_QuestionDraft(0)];
   int _nextDraftId = 1;
 
-  QuestionType _type = QuestionType.bidirectional;
   bool _loading = false;
   bool _initialised = false;
   Question? _editingQuestion;
@@ -79,7 +78,6 @@ class _QuestionFormScreenState extends ConsumerState<QuestionFormScreen> {
         data: (q) {
           if (q != null && !_initialised) {
             _editingQuestion = q;
-            _type = q.type;
             _drafts.first.promptCtrl.text = q.prompt;
             _drafts.first.answerCtrl.text = q.expectedAnswer;
             _initialised = true;
@@ -101,26 +99,6 @@ class _QuestionFormScreenState extends ConsumerState<QuestionFormScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            // Type selector
-            Text('Question Type', style: Theme.of(context).textTheme.titleSmall),
-            const SizedBox(height: 8),
-            _TypeSelector(
-              selected: _type,
-              onChanged: _isEditing ? null : (t) => setState(() => _type = t),
-            ),
-            if (_isEditing)
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Text(
-                  'Question type cannot be changed after creation.',
-                  style: Theme.of(context)
-                      .textTheme
-                      .bodySmall
-                      ?.copyWith(color: Theme.of(context).colorScheme.outline),
-                ),
-              ),
-            const SizedBox(height: 20),
-
             for (var i = 0; i < _drafts.length; i++) ...[
               _buildQuestionFields(i),
               const SizedBox(height: 8),
@@ -229,19 +207,13 @@ class _QuestionFormScreenState extends ConsumerState<QuestionFormScreen> {
     );
   }
 
-  String get _promptLabel =>
-      _type == QuestionType.bidirectional ? 'Front (Prompt) *' : 'Question *';
+  String get _promptLabel => 'Front (Prompt) *';
 
-  String get _promptHint => _type == QuestionType.bidirectional
-      ? 'e.g. English: "apple"'
-      : 'e.g. Why is composition preferred over inheritance?';
+  String get _promptHint => 'e.g. English: "apple"';
 
-  String get _answerLabel =>
-      _type == QuestionType.bidirectional ? 'Back (Answer) *' : 'Reference Answer *';
+  String get _answerLabel => 'Back (Answer) *';
 
-  String get _answerHint => _type == QuestionType.bidirectional
-      ? 'e.g. Russian: "яблоко"'
-      : 'e.g. Composition allows changing behaviour at runtime...';
+  String get _answerHint => 'e.g. Russian: "яблоко"';
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
@@ -261,7 +233,7 @@ class _QuestionFormScreenState extends ConsumerState<QuestionFormScreen> {
         for (final draft in _drafts) {
           await repo.createQuestion(
             topicId: widget.topicId!,
-            type: _type,
+            type: QuestionType.bidirectional,
             prompt: draft.promptCtrl.text.trim(),
             expectedAnswer: draft.answerCtrl.text.trim(),
           );
@@ -276,85 +248,5 @@ class _QuestionFormScreenState extends ConsumerState<QuestionFormScreen> {
     } finally {
       if (mounted) setState(() => _loading = false);
     }
-  }
-}
-
-// ---------------------------------------------------------------------------
-// Type selector widget
-// ---------------------------------------------------------------------------
-
-class _TypeSelector extends StatelessWidget {
-  const _TypeSelector({required this.selected, this.onChanged});
-  final QuestionType selected;
-  final ValueChanged<QuestionType>? onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-            child: _TypeOption(
-                type: QuestionType.bidirectional,
-                selected: selected,
-                onChanged: onChanged)),
-        const SizedBox(width: 8),
-        Expanded(
-            child: _TypeOption(
-                type: QuestionType.openEnded,
-                selected: selected,
-                onChanged: onChanged)),
-      ],
-    );
-  }
-}
-
-class _TypeOption extends StatelessWidget {
-  const _TypeOption(
-      {required this.type, required this.selected, this.onChanged});
-  final QuestionType type;
-  final QuestionType selected;
-  final ValueChanged<QuestionType>? onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final isSelected = type == selected;
-    final colors = Theme.of(context).colorScheme;
-
-    return InkWell(
-      onTap: onChanged == null ? null : () => onChanged!(type),
-      borderRadius: BorderRadius.circular(8),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(
-            color: isSelected ? colors.primary : colors.outlineVariant,
-            width: isSelected ? 2 : 1,
-          ),
-          color: isSelected ? colors.primaryContainer : colors.surface,
-        ),
-        child: Column(
-          children: [
-            Icon(
-              type == QuestionType.bidirectional
-                  ? Icons.swap_horiz
-                  : Icons.help_outline,
-              color: isSelected ? colors.primary : colors.outline,
-            ),
-            const SizedBox(height: 4),
-            Text(
-              type.displayName,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: isSelected ? colors.primary : colors.onSurfaceVariant,
-                    fontWeight:
-                        isSelected ? FontWeight.w600 : FontWeight.normal,
-                  ),
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
-      ),
-    );
   }
 }

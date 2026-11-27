@@ -33,18 +33,14 @@ class PracticeScreen extends ConsumerWidget {
     final item = session.current;
     final question = item.question;
     final isRevealed = session.isRevealed;
-    final isBidirectional = item.direction != null;
     final showingBack = item.direction == 'REVERSE';
 
-    // What to show on the visible side
     final visibleSide =
         showingBack ? question.expectedAnswer : question.prompt;
     final hiddenSide =
         showingBack ? question.prompt : question.expectedAnswer;
-    final visibleLabel =
-        isBidirectional ? (showingBack ? 'Answer side' : 'Prompt side') : 'Question';
-    final hiddenLabel =
-        isBidirectional ? (showingBack ? 'Prompt side' : 'Answer side') : 'Reference Answer';
+    final visibleLabel = showingBack ? 'Answer side' : 'Prompt side';
+    final hiddenLabel = showingBack ? 'Prompt side' : 'Answer side';
 
     return PopScope(
       canPop: false,
@@ -97,16 +93,9 @@ class PracticeScreen extends ConsumerWidget {
               Row(
                 children: [
                   _InfoChip(
-                    label: isBidirectional ? 'Bidirectional' : 'Open-Ended',
-                    icon: isBidirectional ? Icons.swap_horiz : Icons.help_outline,
+                    label: showingBack ? 'Answer to Prompt' : 'Prompt to Answer',
+                    icon: showingBack ? Icons.arrow_back : Icons.arrow_forward,
                   ),
-                  if (isBidirectional) ...[
-                    const SizedBox(width: 8),
-                    _InfoChip(
-                      label: showingBack ? 'Answer → Prompt' : 'Prompt → Answer',
-                      icon: showingBack ? Icons.arrow_back : Icons.arrow_forward,
-                    ),
-                  ],
                 ],
               ),
               const SizedBox(height: 16),

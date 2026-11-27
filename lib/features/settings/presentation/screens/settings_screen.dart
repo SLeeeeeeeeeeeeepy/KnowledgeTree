@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../../../core/database/sample_data.dart';
@@ -67,6 +68,16 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                 ),
               ],
+            ),
+          ),
+          const Divider(),
+          const _SectionHeader('Introduction'),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+            child: OutlinedButton.icon(
+              onPressed: () => context.pushNamed('onboarding'),
+              icon: const Icon(Icons.slideshow_outlined),
+              label: const Text('Show onboarding'),
             ),
           ),
           const Divider(),
