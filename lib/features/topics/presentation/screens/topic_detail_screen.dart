@@ -10,6 +10,7 @@ import '../../../practice/presentation/providers/practice_providers.dart';
 import '../../../practice/presentation/providers/practice_settings_provider.dart';
 import '../../../questions/domain/question.dart';
 import '../../../questions/presentation/providers/question_providers.dart';
+import '../../../questions/presentation/widgets/import_questions_button.dart';
 import '../../domain/topic.dart';
 import '../providers/topic_providers.dart';
 import 'move_topic_dialog.dart';
@@ -148,11 +149,19 @@ class _TopicDetailBody extends ConsumerWidget {
           SliverToBoxAdapter(
             child: _SectionHeader(
               title: 'Questions',
-              action: TextButton.icon(
-                icon: const Icon(Icons.add, size: 18),
-                label: const Text('Add'),
-                onPressed: () =>
-                    context.pushNamed('questionNew', queryParameters: {'topicId': topic.id}),
+              action: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ImportQuestionsButton(topicId: topic.id),
+                  TextButton.icon(
+                    icon: const Icon(Icons.add, size: 18),
+                    label: const Text('Add'),
+                    onPressed: () => context.pushNamed(
+                      'questionNew',
+                      queryParameters: {'topicId': topic.id},
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -165,7 +174,7 @@ class _TopicDetailBody extends ConsumerWidget {
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
                       child: Text(
-                        'No questions yet.',
+                        'No questions yet. Import a .txt file with one question per line: Question :: Answer.',
                         style: Theme.of(context)
                             .textTheme
                             .bodyMedium
@@ -473,8 +482,13 @@ class _SectionHeader extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 24, 8, 8),
       child: Row(
         children: [
-          Text(title, style: Theme.of(context).textTheme.titleMedium),
-          const Spacer(),
+          Expanded(
+            child: Text(
+              title,
+              style: Theme.of(context).textTheme.titleMedium,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
           ?action,
         ],
       ),

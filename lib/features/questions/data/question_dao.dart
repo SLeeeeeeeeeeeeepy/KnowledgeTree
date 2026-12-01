@@ -59,6 +59,13 @@ class QuestionDao extends DatabaseAccessor<AppDatabase> with _$QuestionDaoMixin 
     await into(questions).insert(_toCompanion(question));
   }
 
+  Future<void> insertQuestions(List<Question> items) {
+    if (items.isEmpty) return Future<void>.value();
+    return batch((b) {
+      b.insertAll(questions, [for (final item in items) _toCompanion(item)]);
+    });
+  }
+
   Future<void> updateQuestion(Question question) async {
     await (update(questions)..where((q) => q.id.equals(question.id)))
         .write(_toCompanion(question));

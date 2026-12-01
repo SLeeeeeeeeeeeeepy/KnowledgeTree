@@ -16,11 +16,13 @@ class _OnboardingPage {
     required this.image,
     required this.title,
     required this.body,
+    this.imageLabel,
   });
 
   final String image;
   final String title;
   final String body;
+  final String? imageLabel;
 }
 
 class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
@@ -36,6 +38,18 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       title: 'Cards with two sides',
       body:
           'Each card has a prompt on the front and an answer on the back. Add up to 20 cards at once.',
+    ),
+    _OnboardingPage(
+      image: 'assets/onboarding/import.png',
+      title: 'Import a text file',
+      body:
+          'Open a topic and tap Import. One line is one card: question :: answer.',
+      imageLabel:
+          'Save the file as UTF-8 with a .txt name. Example: apple :: яблоко. '
+          'One line is one question. Put :: between the question and the answer. '
+          'Only the first :: splits the line. The left side is the question, and the right side is the answer. '
+          'Spaces at the start and end of each side are removed. Blank lines are ignored. '
+          'A line with no ::, or with an empty question or answer, is skipped.',
     ),
     _OnboardingPage(
       image: 'assets/onboarding/practice.png',
@@ -190,7 +204,11 @@ class _PageBody extends StatelessWidget {
                   ),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(27),
-                    child: Image.asset(page.image, fit: BoxFit.cover),
+                    child: Image.asset(
+                      page.image,
+                      fit: BoxFit.cover,
+                      semanticLabel: page.imageLabel,
+                    ),
                   ),
                 ),
               ),

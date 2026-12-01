@@ -46,6 +46,11 @@ void main() {
 
     await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
+    expect(find.text('Import a text file'), findsOneWidget);
+    expect(find.textContaining('question :: answer'), findsOneWidget);
+
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
     expect(find.text('Practice until it sticks'), findsOneWidget);
     expect(find.text('Get started'), findsOneWidget);
     expect(find.text('Skip'), findsNothing);
